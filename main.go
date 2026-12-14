@@ -22,7 +22,7 @@ var clientID = os.Getenv("TRAQ_CLIENT_ID")
 
 func main() {
 	http.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprint(w, `<meta charset="utf-8"><a href="/login">traQ でログイン</a>`)
+		fmt.Fprint(w, `<!DOCTYPE html><a href="/login">traQ でログイン</a>`)
 	})
 	http.HandleFunc("GET /login", login)
 	http.HandleFunc("GET /callback", callback)
@@ -86,7 +86,7 @@ func callback(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "ユーザー情報の取得に失敗しました: "+err.Error(), http.StatusBadGateway)
 		return
 	}
-	fmt.Fprintf(w, `<meta charset="utf-8">こんにちは、@%s さん`, html.EscapeString(me.Name))
+	fmt.Fprintf(w, `<!DOCTYPE html>こんにちは、@%s さん`, html.EscapeString(me.Name))
 }
 
 // call はリクエストを送り、200 の JSON レスポンスを v に読み込む。
