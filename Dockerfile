@@ -1,12 +1,12 @@
-FROM nginx:stable-alpine
+FROM golang:1.26-alpine AS build
+WORKDIR /src
+COPY go.mod ./
+COPY *.go ./
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /app .
 
-# トップページとして簡単な HTML を配置する
-RUN printf '%s\n' \
-    '<!DOCTYPE html>' \
-    '<html lang="ja">' \
-    '<head><meta charset="utf-8"><title>NeoShowcase test</title></head>' \
-    '<body><h1>NeoShowcase test</h1><p>Hello from NeoShowcase!</p></body>' \
-    '</html>' \
-    > /usr/share/nginx/html/index.html
-
-EXPOSE 80
+# CA 証明書入りの最小イメージ (q.trap.jp への HTTPS 通信に必要)
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /app /app
+ENV PORT=8080
+EXPOSE 8080
+ENTRYPOINT ["/app"]
